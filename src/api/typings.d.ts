@@ -1,4 +1,135 @@
 declare namespace API {
+  type SnowflakeId = string | number
+
+  type Album = {
+    id?: SnowflakeId
+    albumName?: string
+    introduction?: string
+    coverUrl?: string
+    pictureCount?: number
+    isPublic?: number
+    userId?: SnowflakeId
+    createTime?: string
+    editTime?: string
+    publishConfirmedBy?: SnowflakeId
+    publishConfirmedAt?: string
+    user?: UserVO
+  }
+
+  type AlbumAddRequest = {
+    albumName?: string
+    introduction?: string
+  }
+
+  type AlbumEditRequest = {
+    id?: SnowflakeId
+    albumName?: string
+    introduction?: string
+    isPublic?: number
+  }
+
+  type AlbumQueryRequest = {
+    id?: SnowflakeId
+    userId?: SnowflakeId
+    albumName?: string
+    isPublic?: number
+    current?: number
+    pageSize?: number
+    sortField?: string
+    sortOrder?: string
+  }
+
+  type AlbumPictureQueryRequest = {
+    albumId?: SnowflakeId
+    searchText?: string
+    current?: number
+    pageSize?: number
+  }
+
+  type AlbumMovePictureRequest = {
+    pictureId?: SnowflakeId
+    targetAlbumId?: SnowflakeId | null
+    confirmSensitive?: boolean
+  }
+
+  type AlbumMovePictureResult = {
+    moved?: boolean
+    needConfirm?: boolean
+    riskLevel?: string
+    sensitiveTags?: string[]
+  }
+
+  type PublishCheckResult = {
+    published?: boolean
+    needConfirm?: boolean
+    riskLevel?: string
+    sensitiveTags?: string[]
+  }
+
+  type AiChatResult = {
+    reply?: string
+    needConfirm?: boolean
+    confirmationMessage?: string
+    pendingActions?: string[]
+  }
+
+  type AiChatConfirmRequest = {
+    approved?: boolean
+  }
+
+  type PictureReanalyzeRequest = {
+    ids?: SnowflakeId[]
+  }
+
+  type PictureReanalyzeResult = {
+    acceptedIds?: SnowflakeId[]
+    skippedIds?: SnowflakeId[]
+  }
+
+  type PageAlbumVO = {
+    current?: number
+    pages?: number
+    records?: Album[]
+    size?: number
+    total?: number
+  }
+
+  type BaseResponseAlbum_ = {
+    code?: number
+    data?: Album
+    message?: string
+  }
+
+  type BaseResponsePageAlbumVO_ = {
+    code?: number
+    data?: PageAlbumVO
+    message?: string
+  }
+
+  type BaseResponsePublishCheckResult_ = {
+    code?: number
+    data?: PublishCheckResult
+    message?: string
+  }
+
+  type BaseResponseAlbumMovePictureResult_ = {
+    code?: number
+    data?: AlbumMovePictureResult
+    message?: string
+  }
+
+  type BaseResponseAiChatResult_ = {
+    code?: number
+    data?: AiChatResult
+    message?: string
+  }
+
+  type BaseResponsePictureReanalyzeResult_ = {
+    code?: number
+    data?: PictureReanalyzeResult
+    message?: string
+  }
+
   type AiChatRequest = {
     message?: string
     threadId?: string
@@ -119,43 +250,43 @@ declare namespace API {
   }
 
   type DeleteRequest = {
-    id?: number
+    id?: SnowflakeId
   }
 
   type getPictureByIdUsingGETParams = {
     /** id */
-    id?: number
+    id?: SnowflakeId
   }
 
   type getPictureVOByIdUsingGETParams = {
     /** id */
-    id?: number
+    id?: SnowflakeId
   }
 
   type getSpaceByIdUsingGETParams = {
     /** id */
-    id?: number
+    id?: SnowflakeId
   }
 
   type getSpaceVOByIdUsingGETParams = {
     /** id */
-    id?: number
+    id?: SnowflakeId
   }
 
   type getUserByIdUsingGETParams = {
     /** id */
-    id?: number
+    id?: SnowflakeId
   }
 
   type getUserVOByIdUsingGETParams = {
     /** id */
-    id?: number
+    id?: SnowflakeId
   }
 
   type LoginUserVO = {
     createTime?: string
     editTime?: string
-    id?: number
+    id?: SnowflakeId
     updateTime?: string
     userAccount?: string
     userAvatar?: string
@@ -205,10 +336,13 @@ declare namespace API {
   }
 
   type Picture = {
+    aiDescription?: string
+    aiTags?: string
+    albumId?: SnowflakeId
     category?: string
     createTime?: string
     editTime?: string
-    id?: number
+    id?: SnowflakeId
     introduction?: string
     isDelete?: number
     name?: string
@@ -220,27 +354,32 @@ declare namespace API {
     reviewMessage?: string
     reviewStatus?: number
     reviewTime?: string
-    reviewerId?: number
-    spaceId?: number
+    reviewerId?: SnowflakeId
+    riskLevel?: string
+    sensitiveCheckTime?: string
+    sensitiveStatus?: number
+    sensitiveTags?: string
+    spaceId?: SnowflakeId
     tags?: string
     thumbnailUrl?: string
     updateTime?: string
     url?: string
-    userId?: number
+    userId?: SnowflakeId
   }
 
   type PictureEditRequest = {
     category?: string
-    id?: number
+    id?: SnowflakeId
     introduction?: string
     name?: string
     tags?: string[]
   }
 
   type PictureQueryRequest = {
+    albumId?: SnowflakeId
     category?: string
     current?: number
-    id?: number
+    id?: SnowflakeId
     introduction?: string
     name?: string
     nullSpaceId?: boolean
@@ -253,17 +392,17 @@ declare namespace API {
     reviewMessage?: string
     reviewStatus?: number
     reviewTime?: string
-    reviewerId?: number
+    reviewerId?: SnowflakeId
     searchText?: string
     sortField?: string
     sortOrder?: string
-    spaceId?: number
+    spaceId?: SnowflakeId
     tags?: string[]
-    userId?: number
+    userId?: SnowflakeId
   }
 
   type PictureReviewRequest = {
-    id?: number
+    id?: SnowflakeId
     reviewMessage?: string
     reviewStatus?: number
   }
@@ -275,7 +414,7 @@ declare namespace API {
 
   type PictureUpdateRequest = {
     category?: string
-    id?: number
+    id?: SnowflakeId
     introduction?: string
     name?: string
     tags?: string[]
@@ -289,18 +428,19 @@ declare namespace API {
 
   type PictureUploadRequest = {
     fileUrl?: string
-    id?: number
+    id?: SnowflakeId
     picName?: string
-    spaceId?: number
+    spaceId?: SnowflakeId
   }
 
   type PictureVO = {
     aiDescription?: string
     aiTags?: string[]
+    albumId?: SnowflakeId
     category?: string
     createTime?: string
     editTime?: string
-    id?: number
+    id?: SnowflakeId
     introduction?: string
     name?: string
     picFormat?: string
@@ -308,19 +448,23 @@ declare namespace API {
     picScale?: number
     picSize?: number
     picWidth?: number
-    spaceId?: number
+    riskLevel?: string
+    sensitiveCheckTime?: string
+    sensitiveStatus?: number
+    sensitiveTags?: string[]
+    spaceId?: SnowflakeId
     tags?: string[]
     thumbnailUrl?: string
     updateTime?: string
     url?: string
     user?: UserVO
-    userId?: number
+    userId?: SnowflakeId
   }
 
   type Space = {
     createTime?: string
     editTime?: string
-    id?: number
+    id?: SnowflakeId
     isDelete?: number
     maxCount?: number
     maxSize?: number
@@ -329,17 +473,19 @@ declare namespace API {
     totalCount?: number
     totalSize?: number
     updateTime?: string
-    userId?: number
+    userId?: SnowflakeId
   }
 
   type SpaceAddRequest = {
+    id?: SnowflakeId
     spaceLevel?: number
     spaceName?: string
   }
 
   type SpaceEditRequest = {
-    id?: number
+    id?: SnowflakeId
     spaceName?: string
+    spaceLevel?: number
   }
 
   type SpaceLevel = {
@@ -351,17 +497,17 @@ declare namespace API {
 
   type SpaceQueryRequest = {
     current?: number
-    id?: number
+    id?: SnowflakeId
     pageSize?: number
     sortField?: string
     sortOrder?: string
     spaceLevel?: number
     spaceName?: string
-    userId?: number
+    userId?: SnowflakeId
   }
 
   type SpaceUpdateRequest = {
-    id?: number
+    id?: SnowflakeId
     maxCount?: number
     maxSize?: number
     spaceLevel?: number
@@ -371,7 +517,7 @@ declare namespace API {
   type SpaceVO = {
     createTime?: string
     editTime?: string
-    id?: number
+    id?: SnowflakeId
     maxCount?: number
     maxSize?: number
     spaceLevel?: number
@@ -380,7 +526,7 @@ declare namespace API {
     totalSize?: number
     updateTime?: string
     user?: UserVO
-    userId?: number
+    userId?: SnowflakeId
   }
 
   type testDownloadFileUsingGETParams = {
@@ -401,15 +547,15 @@ declare namespace API {
 
   type uploadPictureUsingPOSTParams = {
     fileUrl?: string
-    id?: number
+    id?: SnowflakeId
     picName?: string
-    spaceId?: number
+    spaceId?: SnowflakeId
   }
 
   type User = {
     createTime?: string
     editTime?: string
-    id?: number
+    id?: SnowflakeId
     isDelete?: number
     updateTime?: string
     userAccount?: string
@@ -435,7 +581,7 @@ declare namespace API {
 
   type UserQueryRequest = {
     current?: number
-    id?: number
+    id?: SnowflakeId
     pageSize?: number
     sortField?: string
     sortOrder?: string
@@ -458,7 +604,7 @@ declare namespace API {
   }
 
   type UserUpdateRequest = {
-    id?: number
+    id?: SnowflakeId
     userAvatar?: string
     userName?: string
     userProfile?: string
@@ -467,7 +613,7 @@ declare namespace API {
 
   type UserVO = {
     createTime?: string
-    id?: number
+    id?: SnowflakeId
     userAccount?: string
     userAvatar?: string
     userName?: string

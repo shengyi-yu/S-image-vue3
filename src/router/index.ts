@@ -10,10 +10,13 @@ import PictureDetailPage from '@/pages/PictureDetailPage.vue'
 import AddPictureBatchPage from '@/pages/AddPictureBatchPage.vue'
 import SpaceManagePage from '@/pages/admin/spaceManagePage.vue'
 import AddSpacePage from '@/pages/AddSpacePage.vue'
-import MySpacePage from '@/pages/mySpacePage.vue'
+import MySpacePage from '@/pages/MySpacePage.vue'
 import UserProfilePage from '@/pages/user/UserProfilePage.vue'
 import SpaceDetailPage from '@/pages/SpaceDetailPage.vue'
 import ChatPage from '@/pages/ChatPage.vue'
+import MyAlbumsPage from '@/pages/MyAlbumsPage.vue'
+import SquarePage from '@/pages/SquarePage.vue'
+import AlbumDetailPage from '@/pages/AlbumDetailPage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -27,6 +30,22 @@ const router = createRouter({
       path: '/pictures',
       name: '图片库',
       component: HomePage,
+    },
+    {
+      path: '/my-albums',
+      name: '我的相册',
+      component: MyAlbumsPage,
+    },
+    {
+      path: '/square',
+      name: '分享广场',
+      component: SquarePage,
+    },
+    {
+      path: '/album/:id',
+      name: '相册详情',
+      component: AlbumDetailPage,
+      props: true,
     },
     {
       path: '/user/login',

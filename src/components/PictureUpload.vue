@@ -20,7 +20,6 @@
 import { ref } from 'vue'
 import { PlusOutlined, LoadingOutlined } from '@ant-design/icons-vue'
 import { message } from 'ant-design-vue'
-import type { UploadChangeParam, UploadProps } from 'ant-design-vue'
 import { uploadPictureUsingPost } from '@/api/pictureController'
 
 interface Props {
@@ -39,7 +38,7 @@ const handleUpload = async ({ file }: any) => {
   loading.value = true
   const params: API.PictureUploadRequest = props.picture ? { id: props.picture.id} : { }
   params.spaceId = props.spaceId
-  const res = await uploadPictureUsingPost(params, { }, file)
+  const res: any = await uploadPictureUsingPost(params, {}, file)
   if(res.data.code === 0 && res.data.data){
     message.success('上传成功')
     props.onSuccess?.(res.data.data)
@@ -49,7 +48,7 @@ const handleUpload = async ({ file }: any) => {
   loading.value = false
 }
 
-const beforeUpload = (file: UploadProps['fileList'][number]) => {
+const beforeUpload = (file: File) => {
   // 校验图片格式
   const isJpgOrPng =
     file.type === 'image/jpeg' || file.type === 'image/png' || file.type === 'image/webp'

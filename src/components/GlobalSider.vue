@@ -15,9 +15,9 @@
 <script lang="ts" setup>
 import { computed, h, ref } from 'vue'
 import {
+  AppstoreOutlined,
   HomeOutlined,
   PictureOutlined,
-  PlusOutlined,
   RobotOutlined,
   UserOutlined,
 } from '@ant-design/icons-vue'
@@ -33,6 +33,16 @@ const originItems = [
     key: '/pictures',
     icon: () => h(HomeOutlined),
     label: '公共图库',
+  },
+  {
+    key: '/my-albums',
+    icon: () => h(PictureOutlined),
+    label: '我的相册',
+  },
+  {
+    key: '/square',
+    icon: () => h(AppstoreOutlined),
+    label: '分享广场',
   },
   {
     key: '/my_space',

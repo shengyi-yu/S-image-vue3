@@ -57,7 +57,7 @@ const router = useRouter()
 const space = ref<API.SpaceVO>()
 const loading = ref(false)
 
-const spaceForm = reactive<API.SpaceAddRequest | API.SpaceEditRequest>({})
+const spaceForm = reactive<API.SpaceAddRequest & API.SpaceEditRequest>({})
 
 const spaceLevelList = ref<API.SpaceLevel[]>([])
 // 提交表单

@@ -92,6 +92,21 @@ export async function listPictureVoByPageUsingPost(
   })
 }
 
+/** listMyPictureVOByPage POST /api/picture/list/my/vo */
+export async function listMyPictureVoByPageUsingPost(
+  body: API.PictureQueryRequest,
+  options?: { [key: string]: any },
+) {
+  return request<API.BaseResponsePagePictureVO_>('/api/picture/list/my/vo', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+
 /** listPictureVOByPageWithCache POST /api/picture/list/page/vo/cache */
 export async function listPictureVoByPageWithCacheUsingPost(
   body: API.PictureQueryRequest,
@@ -126,6 +141,21 @@ export async function doPictureReviewUsingPost(
 export async function listPictureTagCategoryUsingGet(options?: { [key: string]: any }) {
   return request<API.BaseResponsePictureTagCategory_>('/api/picture/tag_category', {
     method: 'GET',
+    ...(options || {}),
+  })
+}
+
+/** reanalyzePictures POST /api/picture/re-analyze */
+export async function reanalyzePicturesUsingPost(
+  body: API.PictureReanalyzeRequest,
+  options?: { [key: string]: any },
+) {
+  return request<API.BaseResponsePictureReanalyzeResult_>('/api/picture/re-analyze', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
     ...(options || {}),
   })
 }

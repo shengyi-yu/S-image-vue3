@@ -42,10 +42,17 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import GlobalHeader from '@/components/GlobalHeader.vue'
 import GlobalSider from '@/components/GlobalSider.vue'
+import { useLoginUserStore } from '@/stores/useLoginUserStore'
 
 const route = useRoute()
+const loginUserStore = useLoginUserStore()
 const isLanding = computed(() => route.path === '/')
-const showSider = computed(() => ['/pictures', '/space'].some(p => route.path.startsWith(p)))
+const showSider = computed(() =>
+  Boolean(loginUserStore.loginUser.id) &&
+  ['/pictures', '/space', '/my-albums', '/square', '/album', '/chat'].some((p) =>
+    route.path.startsWith(p),
+  ),
+)
 </script>
 
 <style scoped>

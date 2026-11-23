@@ -12,6 +12,9 @@
           size="large"
           @search="doSearch"
         />
+        <a-button type="link" class="ai-search-btn" @click="doAiSearch">
+          ✨ 让 AI 在我的图库里找
+        </a-button>
       </div>
     </div>
 
@@ -108,6 +111,9 @@ import { message } from 'ant-design-vue'
 import { ref } from 'vue'
 import {  onMounted, reactive, onActivated } from 'vue'
 import PictureList from '@/components/PictureList.vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
 
 // 数据
 const dataList = ref<API.PictureVO[]>([])
@@ -136,6 +142,15 @@ onMounted(() => {
 const doSearch = () => {
   searchParams.current = 1
   fetchData()
+}
+
+const doAiSearch = () => {
+  router.push({
+    path: '/chat',
+    query: searchParams.searchText
+      ? { q: `帮我找${searchParams.searchText}的图片` }
+      : undefined,
+  })
 }
 
 // 搜索条件
@@ -249,6 +264,10 @@ onActivated(() => {
   height: 48px;
   width: 80px;
   font-size: var(--font-size-md);
+}
+
+.ai-search-btn {
+  margin-top: var(--space-2);
 }
 
 /* === 筛选区域 === */

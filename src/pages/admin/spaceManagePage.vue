@@ -128,7 +128,7 @@ const columns = [
 ]
 
 // 数据
-const dataList = ref([])
+const dataList = ref<API.Space[]>([])
 const total = ref(0)
 
 // 搜索条件
@@ -146,7 +146,7 @@ const pagination = computed(() => {
     pageSize: searchParams.pageSize ?? 10,
     total: total.value,
     showSizeChanger: true,
-    showTotal: (total) => `共 ${total} 条`,
+    showTotal: (total: number) => `共 ${total} 条`,
   }
 })
 

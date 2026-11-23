@@ -28,8 +28,9 @@ const checkUserSpace = async () => {
     pageSize: 1,
   })
   if (res.data.code === 0) {
-    if (res.data.data?.records?.length > 0) {
-      const space = res.data.data.records[0]
+    const records = res.data.data?.records
+    if (records && records.length > 0) {
+      const space = records[0]
       router.replace(`/space/${space.id}`)
     } else {
       router.replace('/add_space')

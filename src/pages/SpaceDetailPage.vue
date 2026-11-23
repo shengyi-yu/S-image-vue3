@@ -8,12 +8,12 @@
           + 创建图片
         </a-button>
         <a-tooltip
-          :title="`占用空间 ${formatSize(Math.max(0, space.totalSize ?? 0))} / ${formatSize(space.maxSize)}`"
+          :title="`占用空间 ${formatSize(Math.max(0, space.totalSize ?? 0))} / ${formatSize(space.maxSize ?? 0)}`"
         >
           <a-progress
             class="space-progress"
             type="circle"
-            :percent="Math.min(100, Math.max(0, (space.totalSize * 100) / space.maxSize)).toFixed(1)"
+            :percent="Math.min(100, Math.max(0, ((space.totalSize ?? 0) * 100) / (space.maxSize || 1))).toFixed(1)"
             :size="42"
           />
         </a-tooltip>
@@ -28,7 +28,7 @@
       v-model:current="searchParams.current"
       v-model:pageSize="searchParams.pageSize"
       :total="total"
-      :show-total="() => `图片总数 ${total} / ${space.maxCount}`"
+      :show-total="() => `图片总数 ${total} / ${space.maxCount ?? 0}`"
       @change="onPageChange"
     />
   </div>
@@ -68,7 +68,7 @@ onMounted(() => {
 })
 
 // 数据
-const dataList = ref([])
+const dataList = ref<API.PictureVO[]>([])
 const total = ref(0)
 const loading = ref(true)
 
@@ -81,7 +81,7 @@ const searchParams = reactive<API.PictureQueryRequest>({
 })
 
 // 分页参数
-const onPageChange = (page, pageSize) => {
+const onPageChange = (page: number, pageSize: number) => {
   searchParams.current = page
   searchParams.pageSize = pageSize
   fetchData()
@@ -91,7 +91,7 @@ const onPageChange = (page, pageSize) => {
 const fetchData = async () => {
   loading.value = true
   // 转换搜索参数
-  const params = {
+  const params: API.PictureQueryRequest = {
     spaceId: props.id,
     ...searchParams,
   }

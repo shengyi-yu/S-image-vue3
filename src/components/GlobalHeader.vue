@@ -82,6 +82,7 @@
 <script lang="ts" setup>
 import { computed, h, ref } from 'vue'
 import {
+  AppstoreOutlined,
   HomeOutlined,
   LogoutOutlined,
   PictureOutlined,
@@ -118,6 +119,18 @@ const originItems = [
     title: '图片库',
   },
   {
+    key: '/my-albums',
+    icon: () => h(PictureOutlined),
+    label: '我的相册',
+    title: '我的相册',
+  },
+  {
+    key: '/square',
+    icon: () => h(AppstoreOutlined),
+    label: '分享广场',
+    title: '分享广场',
+  },
+  {
     key: '/admin/userManage',
     icon: () => h(UserOutlined),
     label: '用户管理',
@@ -151,6 +164,9 @@ const filterMenus = (menus = [] as MenuProps['items']) => {
       if (!loginUser || loginUser.userRole !== 'admin') {
         return false
       }
+    }
+    if (menu?.key === '/my-albums' && !loginUserStore.loginUser.id) {
+      return false
     }
     return true
   })

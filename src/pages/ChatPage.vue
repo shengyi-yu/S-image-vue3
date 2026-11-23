@@ -10,8 +10,8 @@
         <div v-if="!messages.length" class="chat-empty">
           <robot-outlined class="empty-icon" />
           <p class="empty-title">你好！我是 AI 助手</p>
-          <p class="empty-tips">可以聊天、搜索图片、分析图片</p>
-          <p class="empty-tips">试试说："帮我找猫的图片"，或"分析一张图片"</p>
+          <p class="empty-tips">可以聊天、在自己的图库里找图、整理相册和删除图片</p>
+          <p class="empty-tips">试试说："找我上次传的海边日落"，或"把这张图移入旅行相册"</p>
         </div>
         <div
           v-for="(msg, index) in messages"
@@ -56,14 +56,35 @@
         />
       </div>
     </a-card>
+
+    <a-modal
+      v-model:open="confirmOpen"
+      title="需要确认 AI 操作"
+      :confirm-loading="confirming"
+      ok-text="确认执行"
+      cancel-text="取消"
+      @ok="submitConfirmation(true)"
+      @cancel="submitConfirmation(false)"
+    >
+      <a-alert
+        type="warning"
+        show-icon
+        :message="confirmationMessage"
+        description="AI 只能提出操作，真正执行前必须由你确认。"
+      />
+      <ul v-if="pendingActions.length" class="pending-actions">
+        <li v-for="action in pendingActions" :key="action">{{ action }}</li>
+      </ul>
+    </a-modal>
   </div>
 </template>
 
 <script setup lang="ts">
-import { nextTick, reactive, ref } from 'vue'
+import { nextTick, onMounted, reactive, ref } from 'vue'
 import { message } from 'ant-design-vue'
 import { RobotOutlined } from '@ant-design/icons-vue'
-import { chatUsingPost } from '@/api/aiController'
+import { useRoute } from 'vue-router'
+import { chatUsingPost, confirmChatUsingPost } from '@/api/aiController'
 import { uploadPictureByUrlUsingPost } from '@/api/pictureController'
 import { addSpaceUsingPost, listSpaceVoByPageUsingPost } from '@/api/spaceController'
 import { useLoginUserStore } from '@/stores/useLoginUserStore'
@@ -79,10 +100,15 @@ interface ContentSegment {
 }
 
 const loginUserStore = useLoginUserStore()
+const route = useRoute()
 const messages = ref<ChatMessage[]>([])
 const input = ref('')
 const loading = ref(false)
 const chatBodyRef = ref<HTMLElement>()
+const confirmOpen = ref(false)
+const confirming = ref(false)
+const confirmationMessage = ref('')
+const pendingActions = ref<string[]>([])
 
 // 已存入图库的图片 URL（避免重复保存）
 const savedImages = reactive(new Set<string>())
@@ -124,7 +150,7 @@ const doSaveImage = async (url: string) => {
       current: 1,
       pageSize: 1,
     })
-    let spaceId: number | undefined
+    let spaceId: API.SnowflakeId | undefined
     if (spaceRes.data.code === 0 && spaceRes.data.data?.records?.length) {
       spaceId = spaceRes.data.data.records[0].id
     }
@@ -174,7 +200,13 @@ const doSend = async () => {
       threadId: String(loginUserStore.loginUser.id ?? 'default'),
     })
     if (res.data.code === 0 && res.data.data) {
-      messages.value.push({ role: 'ai', content: res.data.data })
+      const result = res.data.data
+      messages.value.push({ role: 'ai', content: result.reply || '操作已完成' })
+      if (result.needConfirm) {
+        confirmationMessage.value = result.confirmationMessage || 'AI 想执行危险操作'
+        pendingActions.value = result.pendingActions ?? []
+        confirmOpen.value = true
+      }
     } else {
       messages.value.push({ role: 'ai', content: '出错了：' + (res.data.message || '未知错误') })
     }
@@ -185,6 +217,41 @@ const doSend = async () => {
     scrollToBottom()
   }
 }
+
+const submitConfirmation = async (approved: boolean) => {
+  if (confirming.value) {
+    return
+  }
+  confirming.value = true
+  try {
+    const res = await confirmChatUsingPost({ approved })
+    if (res.data.code === 0 && res.data.data) {
+      messages.value.push({
+        role: 'ai',
+        content: res.data.data.reply || (approved ? '操作已执行' : '已取消操作'),
+      })
+    } else {
+      messages.value.push({
+        role: 'ai',
+        content: `操作失败：${res.data.message || '未知错误'}`,
+      })
+    }
+    confirmOpen.value = false
+  } catch (e: any) {
+    messages.value.push({ role: 'ai', content: `操作失败：${e?.message || '网络错误'}` })
+  } finally {
+    confirming.value = false
+    scrollToBottom()
+  }
+}
+
+onMounted(() => {
+  const query = String(route.query.q || '').trim()
+  if (query) {
+    input.value = query
+    doSend()
+  }
+})
 </script>
 
 <style scoped>
@@ -304,5 +371,11 @@ const doSend = async () => {
 
 .chat-input {
   padding-top: var(--space-3);
+}
+
+.pending-actions {
+  margin: var(--space-4) 0 0;
+  padding-left: var(--space-5);
+  color: var(--color-text-secondary);
 }
 </style>

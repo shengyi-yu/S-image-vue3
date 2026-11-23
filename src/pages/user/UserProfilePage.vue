@@ -101,7 +101,7 @@ const handleFileChange = async (e: Event) => {
 
   uploading.value = true
   try {
-    const res = await uploadAvatarUsingPost({}, file)
+    const res: any = await uploadAvatarUsingPost({}, file)
     if (res.data.code === 0 && res.data.data?.url) {
       previewAvatar.value = res.data.data.url
       message.success('头像上传成功')
