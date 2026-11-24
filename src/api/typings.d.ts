@@ -67,6 +67,7 @@ declare namespace API {
   }
 
   type AiChatResult = {
+    conversationId?: SnowflakeId
     reply?: string
     needConfirm?: boolean
     confirmationMessage?: string
@@ -74,7 +75,48 @@ declare namespace API {
   }
 
   type AiChatConfirmRequest = {
+    conversationId?: SnowflakeId
     approved?: boolean
+  }
+
+  type AiConversation = {
+    id?: SnowflakeId
+    title?: string
+    summary?: string
+    lastMessage?: string
+    createTime?: string
+    updateTime?: string
+  }
+
+  type AiMessage = {
+    id?: SnowflakeId
+    conversationId?: SnowflakeId
+    role?: string
+    content?: string
+    messageType?: string
+    extraJson?: string
+    createTime?: string
+  }
+
+  type AiConversationDetail = {
+    conversation?: AiConversation
+    messages?: AiMessage[]
+  }
+
+  type AiConversationAddRequest = {
+    title?: string
+  }
+
+  type BaseResponseListAiConversation_ = {
+    code?: number
+    data?: AiConversation[]
+    message?: string
+  }
+
+  type BaseResponseAiConversationDetail_ = {
+    code?: number
+    data?: AiConversationDetail
+    message?: string
   }
 
   type PictureReanalyzeRequest = {
@@ -131,6 +173,7 @@ declare namespace API {
   }
 
   type AiChatRequest = {
+    conversationId?: SnowflakeId
     message?: string
     threadId?: string
   }

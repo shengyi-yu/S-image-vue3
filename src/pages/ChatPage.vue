@@ -1,59 +1,100 @@
 <template>
   <div id="chatPage">
-    <a-card class="chat-card" :bordered="false">
-      <template #title>
-        <div class="chat-title">
-          <robot-outlined /> AI 智能助手
-        </div>
-      </template>
-      <div class="chat-body" ref="chatBodyRef">
-        <div v-if="!messages.length" class="chat-empty">
-          <robot-outlined class="empty-icon" />
-          <p class="empty-title">你好！我是 AI 助手</p>
-          <p class="empty-tips">可以聊天、在自己的图库里找图、整理相册和删除图片</p>
-          <p class="empty-tips">试试说："找我上次传的海边日落"，或"把这张图移入旅行相册"</p>
-        </div>
-        <div
-          v-for="(msg, index) in messages"
-          :key="index"
-          class="chat-msg"
-          :class="msg.role === 'user' ? 'msg-user' : 'msg-ai'"
-        >
-          <div class="msg-bubble">
-            <template v-if="msg.role === 'user'">{{ msg.content }}</template>
-            <template v-else>
-              <!-- AI 回复：拆成文本 + 图片片段渲染 -->
-              <template v-for="(seg, segIndex) in splitContent(msg.content)" :key="segIndex">
-                <span v-if="seg.type === 'text'">{{ seg.value }}</span>
-                <div v-else class="msg-image">
-                  <a-image :src="seg.value" :width="180" class="msg-image-preview" />
-                  <a-button
-                    size="small"
-                    class="save-btn"
-                    :disabled="savedImages.has(seg.value)"
-                    @click="doSaveImage(seg.value)"
-                  >
-                    {{ savedImages.has(seg.value) ? '已存入' : '存入我的空间' }}
-                  </a-button>
+    <a-card class="chat-shell" :bordered="false">
+      <div class="chat-layout">
+        <aside class="conversation-panel">
+          <a-button type="primary" block class="new-chat-btn" @click="createConversation">
+            <plus-outlined /> 新建对话
+          </a-button>
+          <a-spin :spinning="conversationLoading">
+            <a-empty
+              v-if="!conversations.length"
+              :image="simpleImage"
+              description="还没有对话"
+            />
+            <div v-else class="conversation-list">
+              <button
+                v-for="conversation in conversations"
+                :key="String(conversation.id)"
+                class="conversation-item"
+                :class="{ active: isActiveConversation(conversation) }"
+                @click="selectConversation(conversation)"
+              >
+                <div class="conversation-title">{{ conversation.title || '新对话' }}</div>
+                <div class="conversation-preview">
+                  {{ conversation.lastMessage || '开始新的对话' }}
                 </div>
-              </template>
-            </template>
+                <delete-outlined
+                  class="conversation-delete"
+                  @click.stop="removeConversation(conversation)"
+                />
+              </button>
+            </div>
+          </a-spin>
+        </aside>
+
+        <section class="chat-main">
+          <header class="chat-header">
+            <div>
+              <div class="chat-title"><robot-outlined /> AI 智能助手</div>
+              <div class="chat-subtitle">
+                {{ activeConversation?.title || '搜索图库、整理相册、管理图片' }}
+              </div>
+            </div>
+            <a-tag v-if="activeConversationId" color="blue">会话已保存</a-tag>
+          </header>
+
+          <div ref="chatBodyRef" class="chat-body">
+            <div v-if="!messages.length" class="chat-empty">
+              <robot-outlined class="empty-icon" />
+              <p class="empty-title">你好！我是 AI 助手</p>
+              <p class="empty-tips">可以聊天、在自己的图库里找图、整理相册和删除图片</p>
+              <p class="empty-tips">试试说：“找我上次传的樱花图片”，或“把它移入旅行相册”</p>
+            </div>
+            <div
+              v-for="(msg, index) in messages"
+              :key="`${msg.id || 'local'}-${index}`"
+              class="chat-msg"
+              :class="msg.role === 'user' ? 'msg-user' : 'msg-ai'"
+            >
+              <div class="msg-bubble">
+                <template v-if="msg.role === 'user'">{{ msg.content }}</template>
+                <template v-else>
+                  <template v-for="(seg, segIndex) in splitContent(msg.content)" :key="segIndex">
+                    <span v-if="seg.type === 'text'">{{ seg.value }}</span>
+                    <div v-else class="msg-image">
+                      <a-image :src="seg.value" :width="180" class="msg-image-preview" />
+                      <a-button
+                        size="small"
+                        class="save-btn"
+                        :disabled="savedImages.has(seg.value)"
+                        @click="doSaveImage(seg.value)"
+                      >
+                        {{ savedImages.has(seg.value) ? '已存入' : '存入我的图库' }}
+                      </a-button>
+                    </div>
+                  </template>
+                </template>
+              </div>
+            </div>
+            <div v-if="loading" class="chat-msg msg-ai">
+              <div class="msg-bubble loading-bubble">
+                <a-spin size="small" />&nbsp; 思考中...
+              </div>
+            </div>
           </div>
-        </div>
-        <div v-if="loading" class="chat-msg msg-ai">
-          <div class="msg-bubble loading-bubble">
-            <a-spin size="small" />&nbsp; 思考中...
+
+          <div class="chat-input">
+            <a-input-search
+              v-model:value="input"
+              placeholder="输入消息，回车发送"
+              enter-button="发送"
+              size="large"
+              :loading="loading"
+              @search="doSend"
+            />
           </div>
-        </div>
-      </div>
-      <div class="chat-input">
-        <a-input-search
-          v-model:value="input"
-          placeholder="输入消息，回车发送"
-          enter-button="发送"
-          size="large"
-          @search="doSend"
-        />
+        </section>
       </div>
     </a-card>
 
@@ -80,18 +121,30 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onMounted, reactive, ref } from 'vue'
-import { message } from 'ant-design-vue'
-import { RobotOutlined } from '@ant-design/icons-vue'
+import { computed, nextTick, onMounted, reactive, ref } from 'vue'
+import { Empty, Modal, message } from 'ant-design-vue'
+import {
+  DeleteOutlined,
+  PlusOutlined,
+  RobotOutlined,
+} from '@ant-design/icons-vue'
 import { useRoute } from 'vue-router'
-import { chatUsingPost, confirmChatUsingPost } from '@/api/aiController'
+import {
+  addAiConversationUsingPost,
+  chatUsingPost,
+  confirmChatUsingPost,
+  deleteAiConversationUsingPost,
+  getAiConversationUsingPost,
+  listAiConversationUsingPost,
+} from '@/api/aiController'
 import { uploadPictureByUrlUsingPost } from '@/api/pictureController'
-import { addSpaceUsingPost, listSpaceVoByPageUsingPost } from '@/api/spaceController'
 import { useLoginUserStore } from '@/stores/useLoginUserStore'
 
 interface ChatMessage {
+  id?: API.SnowflakeId
   role: 'user' | 'ai'
   content: string
+  messageType?: string
 }
 
 interface ContentSegment {
@@ -99,26 +152,34 @@ interface ContentSegment {
   value: string
 }
 
-const loginUserStore = useLoginUserStore()
+const simpleImage = Empty.PRESENTED_IMAGE_SIMPLE
 const route = useRoute()
+const loginUserStore = useLoginUserStore()
+const conversations = ref<API.AiConversation[]>([])
+const activeConversationId = ref<API.SnowflakeId>()
 const messages = ref<ChatMessage[]>([])
 const input = ref('')
 const loading = ref(false)
+const conversationLoading = ref(false)
 const chatBodyRef = ref<HTMLElement>()
 const confirmOpen = ref(false)
 const confirming = ref(false)
 const confirmationMessage = ref('')
 const pendingActions = ref<string[]>([])
-
-// 已存入图库的图片 URL（避免重复保存）
 const savedImages = reactive(new Set<string>())
 
-// 匹配回复中的图片 URL（jpg/jpeg/png/gif/webp/bmp，含查询参数）
-const IMAGE_URL_RE = /(https?:\/\/[^\s"'<>]+?\.(?:jpg|jpeg|png|gif|webp|bmp)(?:\?[^\s"'<>]*)?)/gi
+const IMAGE_URL_RE =
+  /(https?:\/\/[^\s"'<>]+?\.(?:jpg|jpeg|png|gif|webp|bmp)(?:\?[^\s"'<>]*)?)/gi
 
-/**
- * 把 AI 回复拆成文本/图片片段，让图片能渲染成缩略图卡片
- */
+const activeConversation = computed(() =>
+  conversations.value.find(
+    (conversation) => String(conversation.id) === String(activeConversationId.value),
+  ),
+)
+
+const isActiveConversation = (conversation: API.AiConversation) =>
+  String(conversation.id) === String(activeConversationId.value)
+
 const splitContent = (content?: string): ContentSegment[] => {
   const text = content ?? ''
   const segments: ContentSegment[] = []
@@ -138,37 +199,86 @@ const splitContent = (content?: string): ContentSegment[] => {
   return segments.length ? segments : [{ type: 'text', value: text }]
 }
 
-/**
- * 把聊天里的图片存入当前用户的私有空间（复用后端的 URL 上传接口，转存到 COS 并自动生成 AI 标签）
- * 规则：每人只有一个私有空间；没有则自动创建一个"我的空间"
- */
+const scrollToBottom = async () => {
+  await nextTick()
+  if (chatBodyRef.value) {
+    chatBodyRef.value.scrollTop = chatBodyRef.value.scrollHeight
+  }
+}
+
+const loadConversations = async () => {
+  conversationLoading.value = true
+  try {
+    const res = await listAiConversationUsingPost()
+    if (res.data.code === 0) {
+      conversations.value = res.data.data ?? []
+    } else {
+      message.error(res.data.message || '加载会话失败')
+    }
+  } finally {
+    conversationLoading.value = false
+  }
+}
+
+const createConversation = async () => {
+  const res = await addAiConversationUsingPost({})
+  if (res.data.code !== 0 || !res.data.data) {
+    message.error(res.data.message || '创建会话失败')
+    return
+  }
+  activeConversationId.value = res.data.data
+  messages.value = []
+  await loadConversations()
+  return res.data.data
+}
+
+const selectConversation = async (conversation: API.AiConversation) => {
+  if (!conversation.id) {
+    return
+  }
+  activeConversationId.value = conversation.id
+  const res = await getAiConversationUsingPost({ id: conversation.id })
+  if (res.data.code !== 0 || !res.data.data) {
+    message.error(res.data.message || '加载会话失败')
+    return
+  }
+  messages.value = (res.data.data.messages ?? [])
+    .filter((item) => item.role === 'user' || item.role === 'assistant')
+    .map((item) => ({
+      id: item.id,
+      role: item.role === 'user' ? 'user' : 'ai',
+      content: item.content ?? '',
+      messageType: item.messageType,
+    }))
+  scrollToBottom()
+}
+
+const removeConversation = (conversation: API.AiConversation) => {
+  Modal.confirm({
+    title: '删除这段对话？',
+    content: '删除后聊天记录会从数据库移除。',
+    okText: '删除',
+    okType: 'danger',
+    onOk: async () => {
+      const res = await deleteAiConversationUsingPost({ id: conversation.id })
+      if (res.data.code !== 0) {
+        throw new Error(res.data.message || '删除失败')
+      }
+      if (String(conversation.id) === String(activeConversationId.value)) {
+        activeConversationId.value = undefined
+        messages.value = []
+      }
+      await loadConversations()
+    },
+  })
+}
+
 const doSaveImage = async (url: string) => {
   try {
-    // 1. 查找当前用户的私有空间
-    const spaceRes = await listSpaceVoByPageUsingPost({
-      userId: loginUserStore.loginUser.id,
-      current: 1,
-      pageSize: 1,
-    })
-    let spaceId: API.SnowflakeId | undefined
-    if (spaceRes.data.code === 0 && spaceRes.data.data?.records?.length) {
-      spaceId = spaceRes.data.data.records[0].id
-    }
-    // 2. 没有空间则自动创建（后端限制每人只能创建一个空间）
-    if (!spaceId) {
-      const addRes = await addSpaceUsingPost({ spaceName: '我的空间', spaceLevel: 0 })
-      if (addRes.data.code === 0) {
-        spaceId = addRes.data.data
-      } else {
-        message.error('创建空间失败：' + (addRes.data.message || '未知错误'))
-        return
-      }
-    }
-    // 3. 存入私有空间
-    const res = await uploadPictureByUrlUsingPost({ fileUrl: url, spaceId })
+    const res = await uploadPictureByUrlUsingPost({ fileUrl: url })
     if (res.data.code === 0) {
       savedImages.add(url)
-      message.success('已存入我的空间')
+      message.success('已存入我的图库')
     } else {
       message.error('存入失败：' + (res.data.message || '未知错误'))
     }
@@ -177,18 +287,19 @@ const doSaveImage = async (url: string) => {
   }
 }
 
-const scrollToBottom = async () => {
-  await nextTick()
-  if (chatBodyRef.value) {
-    chatBodyRef.value.scrollTop = chatBodyRef.value.scrollHeight
-  }
-}
-
 const doSend = async () => {
   const text = input.value.trim()
   if (!text || loading.value) {
     return
   }
+  if (!loginUserStore.loginUser.id) {
+    message.warning('请先登录')
+    return
+  }
+  if (!activeConversationId.value) {
+    await createConversation()
+  }
+
   messages.value.push({ role: 'user', content: text })
   input.value = ''
   loading.value = true
@@ -196,19 +307,29 @@ const doSend = async () => {
   try {
     const res = await chatUsingPost({
       message: text,
-      // 用登录用户 id 作为会话 id，保证不同用户的对话相互隔离
-      threadId: String(loginUserStore.loginUser.id ?? 'default'),
+      conversationId: activeConversationId.value,
     })
     if (res.data.code === 0 && res.data.data) {
       const result = res.data.data
-      messages.value.push({ role: 'ai', content: result.reply || '操作已完成' })
+      if (result.conversationId) {
+        activeConversationId.value = result.conversationId
+      }
+      messages.value.push({
+        role: 'ai',
+        content: result.reply || '操作已完成',
+        messageType: result.needConfirm ? 'confirmation' : 'text',
+      })
       if (result.needConfirm) {
         confirmationMessage.value = result.confirmationMessage || 'AI 想执行危险操作'
         pendingActions.value = result.pendingActions ?? []
         confirmOpen.value = true
       }
+      await loadConversations()
     } else {
-      messages.value.push({ role: 'ai', content: '出错了：' + (res.data.message || '未知错误') })
+      messages.value.push({
+        role: 'ai',
+        content: '出错了：' + (res.data.message || '未知错误'),
+      })
     }
   } catch (e: any) {
     messages.value.push({ role: 'ai', content: '请求失败：' + (e?.message || '网络错误') })
@@ -222,14 +343,27 @@ const submitConfirmation = async (approved: boolean) => {
   if (confirming.value) {
     return
   }
+  if (!activeConversationId.value) {
+    message.error('会话信息缺失')
+    return
+  }
   confirming.value = true
+  messages.value.push({
+    role: 'user',
+    content: approved ? '确认执行' : '取消操作',
+    messageType: 'confirmation',
+  })
   try {
-    const res = await confirmChatUsingPost({ approved })
+    const res = await confirmChatUsingPost({
+      conversationId: activeConversationId.value,
+      approved,
+    })
     if (res.data.code === 0 && res.data.data) {
       messages.value.push({
         role: 'ai',
         content: res.data.data.reply || (approved ? '操作已执行' : '已取消操作'),
       })
+      await loadConversations()
     } else {
       messages.value.push({
         role: 'ai',
@@ -245,72 +379,155 @@ const submitConfirmation = async (approved: boolean) => {
   }
 }
 
-onMounted(() => {
-  const query = String(route.query.q || '').trim()
-  if (query) {
-    input.value = query
-    doSend()
+onMounted(async () => {
+  await loadConversations()
+  const routeQuery = String(route.query.q || '').trim()
+  if (routeQuery) {
+    await createConversation()
+    input.value = routeQuery
+    await doSend()
+  } else if (conversations.value.length && conversations.value[0]) {
+    await selectConversation(conversations.value[0])
   }
 })
 </script>
 
 <style scoped>
 #chatPage {
-  max-width: 900px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: var(--space-4);
   height: calc(100vh - var(--header-height) - var(--space-12));
 }
 
-.chat-card {
+.chat-shell {
   height: 100%;
-  display: flex;
-  flex-direction: column;
   border-radius: var(--radius-xl);
-  background: var(--color-bg-primary);
+  overflow: hidden;
 }
 
-.chat-card :deep(.ant-card-body) {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+.chat-shell :deep(.ant-card-body) {
+  height: 100%;
+  padding: 0;
+}
+
+.chat-layout {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  height: 100%;
+}
+
+.conversation-panel {
   padding: var(--space-4);
+  overflow-y: auto;
+  border-right: 1px solid var(--color-border-light);
+  background: var(--color-bg-secondary);
+}
+
+.new-chat-btn {
+  margin-bottom: var(--space-4);
+}
+
+.conversation-item {
+  position: relative;
+  width: 100%;
+  margin-bottom: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.conversation-item:hover,
+.conversation-item.active {
+  border-color: rgba(97, 175, 239, 0.35);
+  background: var(--color-primary-bg);
+}
+
+.conversation-title {
+  padding-right: 22px;
   overflow: hidden;
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conversation-preview {
+  margin-top: 4px;
+  overflow: hidden;
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conversation-delete {
+  position: absolute;
+  top: 12px;
+  right: 10px;
+  color: var(--color-text-tertiary);
+}
+
+.conversation-delete:hover {
+  color: #ff7875;
+}
+
+.chat-main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-border-light);
 }
 
 .chat-title {
   font-weight: var(--font-weight-semibold);
 }
 
+.chat-subtitle {
+  margin-top: 3px;
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-xs);
+}
+
 .chat-body {
   flex: 1;
   overflow-y: auto;
-  padding: var(--space-2);
+  padding: var(--space-4);
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
 }
 
 .chat-empty {
-  text-align: center;
-  color: var(--color-text-tertiary);
   margin-top: 12%;
+  color: var(--color-text-tertiary);
+  text-align: center;
 }
 
 .empty-icon {
-  font-size: 48px;
   color: var(--color-primary);
+  font-size: 48px;
 }
 
 .empty-title {
+  color: var(--color-text-primary);
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
 }
 
 .empty-tips {
-  font-size: var(--font-size-sm);
   margin: var(--space-1) 0;
+  font-size: var(--font-size-sm);
 }
 
 .chat-msg {
@@ -336,22 +553,17 @@ onMounted(() => {
 }
 
 .msg-user .msg-bubble {
-  background: var(--gradient-primary);
   color: #fff;
+  background: var(--gradient-primary);
   border-bottom-right-radius: var(--radius-md);
 }
 
 .msg-ai .msg-bubble {
-  background: var(--color-bg-tertiary);
   color: var(--color-text-primary);
+  background: var(--color-bg-tertiary);
   border-bottom-left-radius: var(--radius-md);
 }
 
-.loading-bubble {
-  color: var(--color-text-tertiary);
-}
-
-/* === 消息里的图片卡片 === */
 .msg-image {
   display: flex;
   align-items: center;
@@ -359,23 +571,26 @@ onMounted(() => {
   margin-top: var(--space-2);
 }
 
-.msg-image-preview {
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  border: 1px solid var(--color-border-light);
-}
-
-.save-btn {
-  font-size: var(--font-size-xs);
-}
-
 .chat-input {
-  padding-top: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-border-light);
 }
 
 .pending-actions {
   margin: var(--space-4) 0 0;
   padding-left: var(--space-5);
   color: var(--color-text-secondary);
+}
+
+@media (max-width: 760px) {
+  .chat-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .conversation-panel {
+    max-height: 180px;
+    border-right: none;
+    border-bottom: 1px solid var(--color-border-light);
+  }
 }
 </style>

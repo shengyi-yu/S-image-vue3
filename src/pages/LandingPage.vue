@@ -25,7 +25,7 @@
         <div class="hero-actions">
           <a-button type="primary" size="large" class="action-btn" @click="goToGallery">
             <template #icon><PictureOutlined /></template>
-            进入图片库
+            进入分享广场
           </a-button>
           <a-button size="large" class="action-btn action-btn-outline" @click="goToUpload">
             <template #icon><UploadOutlined /></template>
@@ -59,7 +59,7 @@ const videoRef = ref<HTMLVideoElement>()
 const posterUrl = ''
 
 const goToGallery = () => {
-  router.push('/pictures')
+  router.push('/square')
 }
 
 const goToUpload = () => {

@@ -1,6 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import LandingPage from '@/pages/LandingPage.vue'
-import HomePage from '@/pages/HomePage.vue'
 import UserLoginPage from '@/pages/user/UserLoginPage.vue'
 import UserRegisterPage from '@/pages/user/UserRegisterPage.vue'
 import UserManagerPage from '@/pages/admin/UserManagerPage.vue'
@@ -9,10 +8,7 @@ import PictureManagePage from '@/pages/admin/pictureManagePage.vue'
 import PictureDetailPage from '@/pages/PictureDetailPage.vue'
 import AddPictureBatchPage from '@/pages/AddPictureBatchPage.vue'
 import SpaceManagePage from '@/pages/admin/spaceManagePage.vue'
-import AddSpacePage from '@/pages/AddSpacePage.vue'
-import MySpacePage from '@/pages/MySpacePage.vue'
 import UserProfilePage from '@/pages/user/UserProfilePage.vue'
-import SpaceDetailPage from '@/pages/SpaceDetailPage.vue'
 import ChatPage from '@/pages/ChatPage.vue'
 import MyAlbumsPage from '@/pages/MyAlbumsPage.vue'
 import SquarePage from '@/pages/SquarePage.vue'
@@ -29,7 +25,7 @@ const router = createRouter({
     {
       path: '/pictures',
       name: '图片库',
-      component: HomePage,
+      redirect: '/square',
     },
     {
       path: '/my-albums',
@@ -99,18 +95,17 @@ const router = createRouter({
     {
       path: '/add_space',
       name: '创建空间',
-      component: AddSpacePage,
+      redirect: '/my-albums',
     },
     {
       path: '/my_space',
       name: '我的空间',
-      component: MySpacePage,
+      redirect: '/my-albums',
     },
     {
       path: '/space/:id',
       name: '空间详情',
-      component: SpaceDetailPage,
-      props: true,
+      redirect: '/my-albums',
     },
     {
       path: '/add_picture/batch',

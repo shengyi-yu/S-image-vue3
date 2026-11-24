@@ -51,9 +51,9 @@
                       </router-link>
                     </a-menu-item>
                     <a-menu-item>
-                      <router-link to="/my_space">
+                      <router-link to="/my-albums">
                         <UserOutlined />
-                        <span style="margin-left: 8px">我的空间</span>
+                        <span style="margin-left: 8px">我的相册</span>
                       </router-link>
                     </a-menu-item>
                     <a-menu-item @click="doLogout">
@@ -113,12 +113,6 @@ const originItems = [
     title: '首页',
   },
   {
-    key: '/pictures',
-    icon: () => h(PictureOutlined),
-    label: '图片库',
-    title: '图片库',
-  },
-  {
     key: '/my-albums',
     icon: () => h(PictureOutlined),
     label: '我的相册',
@@ -143,16 +137,10 @@ const originItems = [
     title: '图片管理',
   },
   {
-    key: '/admin/spaceManage',
-    icon: () => h(PictureOutlined),
-    label: '空间管理',
-    title: '空间管理',
-  },
-  {
     key: '/add_picture',
     icon: () => h(PlusOutlined),
-    label: '创建图片',
-    title: '创建图片',
+    label: '上传图片',
+    title: '上传图片',
   },
 ]
 

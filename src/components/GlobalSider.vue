@@ -16,10 +16,8 @@
 import { computed, h, ref } from 'vue'
 import {
   AppstoreOutlined,
-  HomeOutlined,
   PictureOutlined,
   RobotOutlined,
-  UserOutlined,
 } from '@ant-design/icons-vue'
 import { type MenuProps } from 'ant-design-vue'
 import { useRouter } from 'vue-router'
@@ -30,11 +28,6 @@ const loginUserStore = useLoginUserStore()
 // 菜单列表
 const originItems = [
   {
-    key: '/pictures',
-    icon: () => h(HomeOutlined),
-    label: '公共图库',
-  },
-  {
     key: '/my-albums',
     icon: () => h(PictureOutlined),
     label: '我的相册',
@@ -43,11 +36,6 @@ const originItems = [
     key: '/square',
     icon: () => h(AppstoreOutlined),
     label: '分享广场',
-  },
-  {
-    key: '/my_space',
-    icon: () => h(UserOutlined),
-    label: '我的空间',
   },
   {
     key: '/chat',
