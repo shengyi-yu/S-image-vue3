@@ -36,16 +36,21 @@ const loading = ref<boolean>(false)
 // 上传图片
 const handleUpload = async ({ file }: any) => {
   loading.value = true
-  const params: API.PictureUploadRequest = props.picture ? { id: props.picture.id} : { }
-  params.spaceId = props.spaceId
-  const res: any = await uploadPictureUsingPost(params, {}, file)
-  if(res.data.code === 0 && res.data.data){
-    message.success('上传成功')
-    props.onSuccess?.(res.data.data)
-  } else {
-    message.error('上传失败,' + res.data.message)
+  try {
+    const params: API.PictureUploadRequest = props.picture ? { id: props.picture.id } : {}
+    params.spaceId = props.spaceId
+    const res: any = await uploadPictureUsingPost(params, {}, file)
+    if (res.data.code === 0 && res.data.data) {
+      message.success('上传成功')
+      props.onSuccess?.(res.data.data)
+    } else {
+      message.error('上传失败：' + (res.data.message || '未知错误'))
+    }
+  } catch (error: any) {
+    message.error('上传失败：' + (error?.message || '网络错误'))
+  } finally {
+    loading.value = false
   }
-  loading.value = false
 }
 
 const beforeUpload = (file: File) => {

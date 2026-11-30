@@ -36,19 +36,24 @@ const props = defineProps<Props>()
 // 上传图片
 const handleUpload = async () => {
   loading.value = true
-  const params: API.PictureUploadRequest = { fileUrl: fileUrl.value }
-  params.spaceId = props.spaceId
-  if (props.picture) {
-    params.id = props.picture.id
+  try {
+    const params: API.PictureUploadRequest = { fileUrl: fileUrl.value }
+    params.spaceId = props.spaceId
+    if (props.picture) {
+      params.id = props.picture.id
+    }
+    const res = await uploadPictureByUrlUsingPost(params)
+    if (res.data.code === 0 && res.data.data) {
+      message.success('上传成功')
+      props.onSuccess?.(res.data.data)
+    } else {
+      message.error('上传失败：' + (res.data.message || '未知错误'))
+    }
+  } catch (error: any) {
+    message.error('上传失败：' + (error?.message || '网络错误'))
+  } finally {
+    loading.value = false
   }
-  const res = await uploadPictureByUrlUsingPost(params)
-  if (res.data.code === 0 && res.data.data) {
-    message.success('上传成功')
-    props.onSuccess?.(res.data.data)
-  } else {
-    message.error('上传失败,' + res.data.message)
-  }
-  loading.value = false
 }
 </script>
 <style scoped>
