@@ -394,12 +394,17 @@ onMounted(async () => {
 
 <style scoped>
 #chatPage {
+  display: flex;
   max-width: 1280px;
   margin: 0 auto;
-  height: calc(100vh - var(--header-height) - var(--space-12));
+  height: calc(100dvh - var(--header-height) - var(--space-12) - 60px);
+  min-height: 480px;
+  overflow: hidden;
 }
 
 .chat-shell {
+  flex: 1;
+  min-height: 0;
   height: 100%;
   border-radius: var(--radius-xl);
   overflow: hidden;
@@ -407,18 +412,24 @@ onMounted(async () => {
 
 .chat-shell :deep(.ant-card-body) {
   height: 100%;
+  min-height: 0;
   padding: 0;
+  overflow: hidden;
 }
 
 .chat-layout {
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr);
   height: 100%;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .conversation-panel {
+  min-height: 0;
   padding: var(--space-4);
   overflow-y: auto;
+  overscroll-behavior: contain;
   border-right: 1px solid var(--color-border-light);
   background: var(--color-bg-secondary);
 }
@@ -477,12 +488,15 @@ onMounted(async () => {
 
 .chat-main {
   display: flex;
+  min-height: 0;
   min-width: 0;
   flex-direction: column;
+  overflow: hidden;
 }
 
 .chat-header {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
   padding: var(--space-4) var(--space-5);
@@ -501,7 +515,9 @@ onMounted(async () => {
 
 .chat-body {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--space-4);
   display: flex;
   flex-direction: column;
@@ -572,6 +588,7 @@ onMounted(async () => {
 }
 
 .chat-input {
+  flex-shrink: 0;
   padding: var(--space-3) var(--space-4);
   border-top: 1px solid var(--color-border-light);
 }
