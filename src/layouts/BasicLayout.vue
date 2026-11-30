@@ -49,7 +49,7 @@ const loginUserStore = useLoginUserStore()
 const isLanding = computed(() => route.path === '/')
 const showSider = computed(() =>
   Boolean(loginUserStore.loginUser.id) &&
-  ['/my-albums', '/square', '/album', '/chat', '/add_picture'].some((p) =>
+  ['/my-pictures', '/my-albums', '/square', '/album', '/chat', '/add_picture'].some((p) =>
     route.path.startsWith(p),
   ),
 )

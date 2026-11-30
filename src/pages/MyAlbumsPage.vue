@@ -5,10 +5,15 @@
         <h1>我的相册</h1>
         <p>把图片整理成主题相册，需要时再分享到广场。</p>
       </div>
-      <a-button type="primary" size="large" @click="openEditor()">
-        <plus-outlined />
-        新建相册
-      </a-button>
+      <a-space>
+        <a-button size="large" @click="router.push('/my-pictures')">
+          查看全部图片
+        </a-button>
+        <a-button type="primary" size="large" @click="openEditor()">
+          <plus-outlined />
+          新建相册
+        </a-button>
+      </a-space>
     </div>
 
     <a-card class="toolbar" :bordered="false">

@@ -113,6 +113,12 @@ const originItems = [
     title: '首页',
   },
   {
+    key: '/my-pictures',
+    icon: () => h(PictureOutlined),
+    label: '我的图库',
+    title: '我的图库',
+  },
+  {
     key: '/my-albums',
     icon: () => h(PictureOutlined),
     label: '我的相册',
@@ -153,7 +159,7 @@ const filterMenus = (menus = [] as MenuProps['items']) => {
         return false
       }
     }
-    if (menu?.key === '/my-albums' && !loginUserStore.loginUser.id) {
+    if ((menu?.key === '/my-albums' || menu?.key === '/my-pictures') && !loginUserStore.loginUser.id) {
       return false
     }
     return true

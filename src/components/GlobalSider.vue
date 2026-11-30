@@ -28,6 +28,11 @@ const loginUserStore = useLoginUserStore()
 // 菜单列表
 const originItems = [
   {
+    key: '/my-pictures',
+    icon: () => h(PictureOutlined),
+    label: '我的图库',
+  },
+  {
     key: '/my-albums',
     icon: () => h(PictureOutlined),
     label: '我的相册',

@@ -11,6 +11,7 @@ import SpaceManagePage from '@/pages/admin/spaceManagePage.vue'
 import UserProfilePage from '@/pages/user/UserProfilePage.vue'
 import ChatPage from '@/pages/ChatPage.vue'
 import MyAlbumsPage from '@/pages/MyAlbumsPage.vue'
+import MyPicturesPage from '@/pages/MyPicturesPage.vue'
 import SquarePage from '@/pages/SquarePage.vue'
 import AlbumDetailPage from '@/pages/AlbumDetailPage.vue'
 
@@ -26,6 +27,11 @@ const router = createRouter({
       path: '/pictures',
       name: '图片库',
       redirect: '/square',
+    },
+    {
+      path: '/my-pictures',
+      name: '我的图库',
+      component: MyPicturesPage,
     },
     {
       path: '/my-albums',
