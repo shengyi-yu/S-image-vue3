@@ -118,7 +118,7 @@
       :confirm-loading="moving"
       ok-text="保存"
       cancel-text="取消"
-      @ok="movePicture"
+      @ok="movePicture(false)"
     >
       <a-form layout="vertical">
         <a-form-item label="选择相册">
